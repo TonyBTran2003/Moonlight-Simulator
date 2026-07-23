@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moonlight Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="topbar glass-card">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">☾</div>
+        <div>
+          <p class="eyebrow">OSTRACOD RESEARCH PLATFORM</p>
+          <h1>Moonlight Simulator</h1>
+        </div>
+      </div>
+
+      <div class="system-status" aria-live="polite">
+        <span class="status-dot" id="statusDot"></span>
+        <div>
+          <span class="status-label">System status</span>
+          <strong id="systemStatus">Simulation ready</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <article class="moon-card glass-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">LIVE PREVIEW</p>
+            <h2 id="phaseTitle">Full Moon</h2>
+          </div>
+          <span class="phase-chip" id="phasePercent">100% illuminated</span>
+        </div>
+
+        <div class="moon-stage">
+          <div class="moon-orbit" aria-hidden="true"></div>
+          <div class="moon" id="moonVisual" role="img" aria-label="Moon phase preview">
+            <div class="moon-shadow" id="moonShadow"></div>
+            <span class="crater crater-one"></span>
+            <span class="crater crater-two"></span>
+            <span class="crater crater-three"></span>
+            <span class="crater crater-four"></span>
+          </div>
+          <div class="glow-ring" aria-hidden="true"></div>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-item">
+            <span>Cycle progress</span>
+            <strong id="cycleProgress">50%</strong>
+          </div>
+          <div class="telemetry-item">
+            <span>Servo target</span>
+            <strong id="servoTarget">0.0°</strong>
+          </div>
+          <div class="telemetry-item">
+            <span>Light output</span>
+            <strong id="lightOutput">100%</strong>
+          </div>
+          <div class="telemetry-item time-telemetry">
+            <span>Simulated time</span>
+            <strong id="simulatedTime">18:00:00</strong>
+          </div>
+        </div>
+        <div class="servo-scale" aria-label="Servo coordinate system">
+          <span><strong>0°</strong> Left side</span>
+          <span><strong>90°</strong> Above tank</span>
+          <span><strong>180°</strong> Right side</span>
+        </div>
+      </article>
+
+      <article class="controls-card glass-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">EXPERIMENT CONTROLS</p>
+            <h2>Customize schedule</h2>
+          </div>
+          <div class="heading-actions">
+            <button class="admin-button" id="adminTestButton" type="button" aria-pressed="false">
+              <span aria-hidden="true">⚙</span> Admin testing
+            </button>
+            <button class="icon-button" id="resetButton" type="button" title="Reset settings" aria-label="Reset settings">↺</button>
+          </div>
+        </div>
+
+        <form id="settingsForm">
+          <div class="form-group">
+            <div class="label-row">
+              <label for="dayLength">Length of simulated day</label>
+              <output id="dayLengthValue" for="dayLength">24 hours</output>
+            </div>
+            <input id="dayLength" name="dayLength" type="range" min="1" max="48" step="1" value="24" />
+            <div class="range-hints"><span id="dayLengthMinHint">1 hr</span><span id="dayLengthMaxHint">48 hrs</span></div>
+            <div class="admin-test-panel" id="adminTestPanel" hidden>
+              <span class="admin-test-badge">TEST MODE</span>
+              <p>The simulated day is measured in minutes. Use this only for setup and hardware verification.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="scheduleLength">Length of lunar schedule</label>
+              <output id="scheduleLengthValue" for="scheduleLength">29.5 days</output>
+            </div>
+            <input id="scheduleLength" name="scheduleLength" type="range" min="1" max="60" step="0.5" value="29.5" />
+            <div class="range-hints"><span>1 day</span><span>60 days</span></div>
+          </div>
+
+          <fieldset class="form-group phase-selector">
+            <legend>Starting moon phase</legend>
+            <div class="phase-options" id="phaseOptions">
+              <button class="phase-option" type="button" data-phase="new" data-progress="0" aria-pressed="false">
+                <span class="mini-moon phase-new" aria-hidden="true"></span>
+                <span>New</span>
+              </button>
+              <button class="phase-option" type="button" data-phase="waxing-crescent" data-progress="12.5" aria-pressed="false">
+                <span class="mini-moon phase-waxing-crescent" aria-hidden="true"></span>
+                <span>Waxing</span>
+              </button>
+              <button class="phase-option" type="button" data-phase="first-quarter" data-progress="25" aria-pressed="false">
+                <span class="mini-moon phase-first-quarter" aria-hidden="true"></span>
+                <span>First quarter</span>
+              </button>
+              <button class="phase-option" type="button" data-phase="full" data-progress="50" aria-pressed="true">
+                <span class="mini-moon phase-full" aria-hidden="true"></span>
+                <span>Full</span>
+              </button>
+              <button class="phase-option" type="button" data-phase="last-quarter" data-progress="75" aria-pressed="false">
+                <span class="mini-moon phase-last-quarter" aria-hidden="true"></span>
+                <span>Last quarter</span>
+              </button>
+              <button class="phase-option" type="button" data-phase="waning-crescent" data-progress="87.5" aria-pressed="false">
+                <span class="mini-moon phase-waning-crescent" aria-hidden="true"></span>
+                <span>Waning</span>
+              </button>
+            </div>
+            <input type="hidden" id="startingPhase" name="startingPhase" value="full" />
+          </fieldset>
+
+          <div class="form-group">
+            <div class="label-row">
+              <label for="startingTime">Starting simulated time</label>
+              <output id="startingTimeValue" for="startingTime">18:00</output>
+            </div>
+            <div class="time-control">
+              <input id="startingTime" name="startingTime" type="time" value="18:00" step="60" aria-describedby="timeHelp" />
+              <span>24-hour time</span>
+            </div>
+            <p class="field-help" id="timeHelp">Use military time from 00:00 through 23:59.</p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group compact">
+              <label for="maxBrightness">Maximum brightness</label>
+              <div class="number-control">
+                <input id="maxBrightness" name="maxBrightness" type="number" min="0" max="100" value="100" />
+                <span>%</span>
+              </div>
+            </div>
+
+            <div class="form-group compact">
+              <label for="transitionStyle">Light transition</label>
+              <select id="transitionStyle" name="transitionStyle">
+                <option value="smooth">Smooth</option>
+                <option value="stepped">Stepped</option>
+                <option value="instant">Instant</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="button secondary" id="previewButton" type="button">Preview cycle</button>
+            <button class="button primary" type="submit">
+              <span>Apply schedule</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section class="chart-card glass-card">
+      <div class="card-heading chart-heading">
+        <div>
+          <p class="eyebrow">PREDICTED LIGHT PATTERN</p>
+          <h2>Moonlight intensity over schedule</h2>
+        </div>
+        <div class="legend"><span class="legend-dot"></span> Relative light output</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="scheduleChart" aria-label="Predicted moonlight intensity chart"></canvas>
+      </div>
+      <div class="chart-footer">
+        <span id="chartStartLabel">Start: Full Moon</span>
+        <span id="chartDurationLabel">Duration: 29.5 days</span>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="summary-card glass-card">
+        <p class="eyebrow">CURRENT CONFIGURATION</p>
+        <div class="summary-list">
+          <div><span>Day length</span><strong id="summaryDay">24 hours</strong></div>
+          <div><span>Schedule</span><strong id="summarySchedule">29.5 days</strong></div>
+          <div><span>Starting phase</span><strong id="summaryPhase">Full Moon</strong></div>
+          <div><span>Max brightness</span><strong id="summaryBrightness">100%</strong></div>
+          <div><span>Start time</span><strong id="summaryStartTime">18:00</strong></div>
+          <div><span>Live simulated time</span><strong id="summarySimulatedTime">18:00:00</strong></div>
+        </div>
+      </article>
+
+      <article class="summary-card glass-card">
+        <p class="eyebrow">SIMULATION ACTIONS</p>
+        <div class="action-stack">
+          <button class="action-button" id="startButton" type="button"><span>▶</span> Start simulation</button>
+          <button class="action-button" id="pauseButton" type="button"><span>Ⅱ</span> Pause simulation</button>
+          <button class="action-button danger" id="stopButton" type="button"><span>■</span> Stop safely</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

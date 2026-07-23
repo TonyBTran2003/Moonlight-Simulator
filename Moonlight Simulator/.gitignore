@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.local
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Generated files
+dist/
+build/
+__pycache__/
+*.pyc
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
